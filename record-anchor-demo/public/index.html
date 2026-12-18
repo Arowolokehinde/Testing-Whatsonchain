@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tamper-Evident Invoice</title>
+  <style>
+    :root {
+      --bg: #f6f7f9; --card: #fff; --text: #1d2330; --muted: #5d6677; --line: #e3e6ec;
+      --accent: #1f5fd1; --ok: #127a3f; --ok-bg: #e7f6ed; --bad: #b3261e; --bad-bg: #fdecea;
+      --changed: #9a5b00; --changed-bg: #fff4e0;
+      --mark: #ffd8a8; --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 system-ui, -apple-system, Segoe UI, sans-serif; }
+    main { max-width: 820px; margin: 0 auto; padding: 24px 16px 48px; }
+    h1 { margin: 0; font-size: 24px; }
+    h2 { margin: 0 0 6px; font-size: 20px; }
+    h3 { margin: 16px 0 4px; font-size: 15px; }
+    .lead { color: var(--muted); margin: 6px 0 20px; }
+    .explain { color: var(--muted); margin: 0 0 16px; }
+    .hint { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+
+    /* Progress */
+    #progress { display: flex; gap: 4px; margin-bottom: 16px; list-style: none; padding: 0; }
+    #progress li { flex: 1; font-size: 12px; color: var(--muted); border-top: 4px solid var(--line); padding-top: 6px; }
+    #progress li.done { border-color: var(--ok); color: var(--text); cursor: pointer; }
+    #progress li.current { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+    @media (max-width: 600px) { #progress li span { display: none; } }
+
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+    .stepno { font-size: 13px; color: var(--muted); margin: 0 0 2px; }
+    .form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin: 10px 0; }
+    @media (max-width: 600px) { .form { grid-template-columns: 1fr; } }
+    .form label { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 2px; }
+    .form input { font: inherit; font-size: 14px; color: var(--text); padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; }
+    .form input:read-only, .form input:disabled { background: var(--bg); }
+    .form input.changed { border-color: var(--changed); background: var(--changed-bg); }
+    .form input.unsaved { border-color: var(--accent); background: #fff; }
+
+    .mono { font-family: var(--mono); font-size: 13px; word-break: break-all; }
+    pre.mono, .box { background: var(--bg); border-radius: 8px; padding: 12px; margin: 0 0 12px; white-space: pre-wrap; }
+    .big { font-size: 16px; }
+    mark { background: var(--mark); color: inherit; }
+    .label { font-size: 12px; color: var(--muted); margin: 0 0 4px; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0 0 12px; }
+    dt { color: var(--muted); font-size: 13px; }
+    dd { margin: 0; min-width: 0; }
+    dd .hint { display: block; margin: 0; }
+    .val { white-space: pre-wrap; background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+    .badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 99px; border: 1px solid; }
+    .badge.main { color: var(--changed); background: var(--changed-bg); }
+    .badge.test { color: var(--ok); background: var(--ok-bg); }
+
+    details { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 12px; }
+    summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+    ol.steps { padding-left: 20px; margin: 4px 0 12px; }
+
+    .nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+    #next { margin-left: auto; }
+    .buttons { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 12px; }
+    button { font: inherit; font-weight: 600; padding: 10px 18px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+    button.secondary { background: #fff; color: var(--accent); }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    button.small { padding: 2px 10px; font-size: 13px; margin-left: 6px; }
+    button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visible, #progress li:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .form input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px #1f5fd133; }
+
+    /* Status labels and the live bar in step 4 */
+    .pill { display: inline-block; font-size: 13px; font-weight: 600; padding: 2px 10px; border-radius: 99px; }
+    .pill.ok { color: var(--ok); background: var(--ok-bg); }
+    .pill.wait { color: var(--changed); background: var(--changed-bg); }
+    .livebar { position: sticky; bottom: 12px; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 16px 0 0; padding: 10px 14px; border-radius: 10px; border: 1px solid; box-shadow: 0 4px 16px #1d233022; font-size: 14px; }
+    .livebar b { font-size: 16px; }
+    .livebar.ok { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+    .livebar.changed { background: var(--changed-bg); border-color: var(--changed); color: var(--changed); }
+    .livebar span { color: var(--text); }
+    .livebar[data-away="true"] { visibility: hidden; }
+
+    .result { padding: 14px 16px; border-radius: 10px; margin: 12px 0; border: 1px solid; }
+    .result p { margin: 4px 0; }
+    .result.ok { background: var(--ok-bg); border-color: var(--ok); }
+    .result.bad { background: var(--bad-bg); border-color: var(--bad); }
+    .result.changed { background: var(--changed-bg); border-color: var(--changed); }
+    .result.info { background: var(--card); border-color: var(--line); }
+    .result strong { display: block; font-size: 17px; }
+    .result button { margin-top: 8px; }
+
+    #history { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: 13px; margin-bottom: 12px; }
+    th { text-align: left; color: var(--muted); font-weight: 500; }
+    th, td { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    @media (max-width: 600px) { #history th:nth-child(2), #history td:nth-child(2) { display: none; } }
+    td.match { color: var(--ok); font-weight: 600; }
+    td.diff { color: var(--changed); font-weight: 600; }
+    a { color: var(--accent); }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Tamper-evident invoice</h1>
+  <p class="lead">You can hash an invoice yourself. The WhatsOnChain Record Anchor API puts that hash on the BSV blockchain, so you have an independent reference to check the invoice against later.</p>
+
+  <ol id="progress"></ol>
+
+  <div class="card">
+    <!-- 1 -->
+    <section data-step="1" data-title="Record">
+      <p class="stepno">Step 1 of 5</p>
+      <h2>The record</h2>
+      <p class="explain" id="recordIntro"></p>
+      <dl id="summary"></dl>
+      <details id="recordDetails">
+        <summary>Edit the invoice</summary>
+        <div class="form" id="recordForm"></div>
+        <p class="buttons" id="recordButtons">
+          <button id="recordSave">Save changes</button>
+          <button class="secondary" id="recordCancel">Cancel</button>
+          <button class="secondary" id="regenerate">Generate another invoice</button>
+        </p>
+        <p class="hint" id="recordState"></p>
+      </details>
+      <details>
+        <summary>How it works</summary>
+        <p class="hint">The invoice is written in one fixed format (fields sorted A→Z, spaces between fields removed) and hashed with SHA-256 in your browser. This is the exact text being hashed:</p>
+        <pre class="mono" id="recordCanonical"></pre>
+      </details>
+    </section>
+
+    <!-- 2 -->
+    <section data-step="2" data-title="Anchor" hidden>
+      <p class="stepno">Step 2 of 5</p>
+      <h2>Anchor the fingerprint on chain</h2>
+      <p id="networkLine"></p>
+      <p class="label">Request body: the only data that leaves this page</p>
+      <pre class="mono" id="payload"></pre>
+      <button id="anchor">Anchor on chain</button>
+      <div id="anchorResult"></div>
+    </section>
+
+    <!-- 3 -->
+    <section data-step="3" data-title="Receipt" hidden>
+      <p class="stepno">Step 3 of 5</p>
+      <h2>Keep the receipt with the record</h2>
+      <p class="explain">What the API returned is kept next to the invoice, so the anchor can be found and checked again later.</p>
+      <div id="receipt"></div>
+      <p class="buttons">
+        <button class="secondary" id="download">Download invoice + receipt</button>
+        <button class="secondary" id="openReceipt">Open a saved receipt</button>
+        <input type="file" id="openFile" accept=".json,application/json" hidden>
+      </p>
+      <div id="fileResult"></div>
+      <details>
+        <summary>See the API calls</summary>
+        <h3>Why there is no wallet</h3>
+        <p>This browser hashes the invoice. This site's server adds its API key and sends only the hash. WhatsOnChain then builds, funds and broadcasts the BSV transaction and pays the fee, so nobody using this page needs a wallet or any BSV.</p>
+        <h3>Follow the hash</h3>
+        <ol class="steps" id="follow"></ol>
+        <h3>Calls made from this page</h3>
+        <div id="calls"><p class="hint">None yet.</p></div>
+      </details>
+    </section>
+
+    <!-- 4 -->
+    <section data-step="4" data-title="Verify" hidden>
+      <p class="stepno">Step 4 of 5</p>
+      <h2>Verify it, then edit and watch</h2>
+      <p class="explain">The anchor is read from WhatsOnChain once. Then edit any field below, even one space in the buyer's name, and watch the result change as you type. No more API calls.</p>
+      <div id="verifyResult"></div>
+      <div id="compareArea" hidden>
+        <p class="label">Anchored fingerprint, read from the chain</p>
+        <div class="box mono js-anchored"></div>
+        <p class="label">Fingerprint of the invoice below, as you type</p>
+        <div class="box mono js-current"></div>
+        <div class="js-verdict"></div>
+        <div class="form" id="copyForm"></div>
+        <div class="livebar" id="livebar" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section data-step="5" data-title="Compare" hidden>
+      <p class="stepno">Step 5 of 5</p>
+      <h2>Try a one-cent change</h2>
+      <p class="explain">Add a cent to the total, then restore it, and watch the result. The history shows every version you tried against the anchored fingerprint.</p>
+      <p class="label">Anchored fingerprint, read from the chain</p>
+      <div class="box mono js-anchored"></div>
+      <p class="label">Fingerprint of your copy</p>
+      <div class="box mono js-current"></div>
+      <p class="buttons">
+        <button id="addCent">Add 1¢ to the total</button>
+        <button class="secondary" id="restore">Restore original</button>
+      </p>
+      <div class="js-verdict"></div>
+      <div id="history"></div>
+      <details>
+        <summary>Anchor this edited version</summary>
+        <p class="hint">The original anchor stays as it is. To get an anchored fingerprint for your edited copy, start a new run with it: it becomes the record in step 1 and gets its own transaction.</p>
+        <button class="secondary" id="anchorCopy">Start a new run with this version</button>
+      </details>
+    </section>
+
+    <div class="nav">
+      <button class="secondary" id="back">← Back</button>
+      <button id="next">Next →</button>
+    </div>
+  </div>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

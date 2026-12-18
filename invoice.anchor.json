@@ -1,0 +1,28 @@
+{
+  "hash": "ace97d954d9d68f47ab1765fc9aa2da9ddf4fb60a7a046bca2629dca04bce3cb",
+  "canonical": "{\"buyer\":{\"address\":\"99 Sample Road, Lagos\",\"name\":\"Globex Trading\"},\"currency\":\"USD\",\"invoiceNumber\":\"INV-2026-0042\",\"issueDate\":\"2026-12-14\",\"items\":[{\"description\":\"Blue widget\",\"quantity\":\"10\",\"unitPrice\":\"125.00\"}],\"seller\":{\"address\":\"1 Example Street, London\",\"name\":\"Acme Widgets Ltd\"},\"total\":\"1250.00\"}",
+  "network": "main",
+  "response": {
+    "txId": "f956585d34bfdf7b64c4f336eb5d15b082b3a7797bc3364c179b92a8d611d2a2",
+    "hash": "ace97d954d9d68f47ab1765fc9aa2da9ddf4fb60a7a046bca2629dca04bce3cb",
+    "context": "invoice-INV-2026-0042",
+    "status": "broadcast",
+    "timestamp": "2026-12-14T16:16:14Z",
+    "verifyUrl": "https://whatsonchain.com/tx/f956585d34bfdf7b64c4f336eb5d15b082b3a7797bc3364c179b92a8d611d2a2",
+    "usage": {
+      "allowance": 200,
+      "used": 1,
+      "remaining": 199
+    }
+  },
+  "latestRead": {
+    "txId": "f956585d34bfdf7b64c4f336eb5d15b082b3a7797bc3364c179b92a8d611d2a2",
+    "hash": "ace97d954d9d68f47ab1765fc9aa2da9ddf4fb60a7a046bca2629dca04bce3cb",
+    "context": "invoice-INV-2026-0042",
+    "status": "mined",
+    "timestamp": "2026-12-14T16:16:14Z",
+    "verifyUrl": "https://whatsonchain.com/tx/f956585d34bfdf7b64c4f336eb5d15b082b3a7797bc3364c179b92a8d611d2a2",
+    "blockHeight": 979814,
+    "beef": "0100beef01fe66f30e000c02fd4d0702a2d211d6a8929b174c36c37b79a7b382b0155deb36f3c4647bdfbf345d5856f9fd4c070065ec5e9bae7786ba50eac267508b9b8a1ec1fb95e36ab7459b5cf40717a2192101fda7030030972c9493c2d1a109ea5d1265d9a24b1875311de375b74b6ceedeb66c7c40ae01fdd20100909d13b640002a5e8fa637ab35c531de7fb92aa537d8ad54f00d04a8da681f1d01e800b251dbd1dea8f81637eb34745c340988d43dfc1cf785bac151768fc02652b3a9017500f98d06fe56677f42f7f30d4cb4e7fea2f274580fcbc49b2a7fce4ececf15f6f2013b00e737ee43514a16e9b0ef592d2eba78eaf697817c2923dd587c50dadb2545b87a011c006209bfd3348f0854c722e0b7fe6f3d4fff5bbf15bea2a0daa8703366311019fc010f00e81b8b204ff4cc577b738a8a04e167127312457df512a73460ca428af0e28796010600c2825b1663408180dc4b3aef7697cfa82bd4e0b236308869dacf2264c2b4a442010200ee46b05e54690f98121912fbb37441cd64a2439c0a21f2f7e88050dde5a72ca70100007feacaed67e3279ea706be53bed17a326f8e6b5d875dcf15a0e10b36b2d3cc7f010100f7ab7f7eda01683edef84dad6eab10658251bcddbc19c33dc53408cee39d3a6d010100000001ef42f62e2229894ba6c7fcef410484d171c8521c4022d385bae597a392c847e8010000006b483045022100d882e83f030a36c5f3128243489ff4c9ffd91a57d7eb02e0aca010c73c420f6f02205e0d6c97cd94d88ecc4df99e86defcab15c75ca8c55690299375e7edac11604e412103f0de5f0f067f3c8bb1e2db97be6ea963f524b77c320ef1a95c24aee263bde70bffffffff0245010000000000001976a914f49811ad1950307a931bc7a66e1a7e317eed685788ac000000000000000028006a044248413120ace97d954d9d68f47ab1765fc9aa2da9ddf4fb60a7a046bca2629dca04bce3cb000000000100"
+  }
+}
